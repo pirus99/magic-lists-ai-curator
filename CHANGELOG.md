@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-06
+
+### Added
+
+- **ListenBrainz algorithm guide** (`docs/LISTENBRAINZ.md`): explains the six Artist Radio
+  and Song Radio similarity presets in plain language, including how their short UI names
+  map to different ListenBrainz algorithms for artists and recordings. The guide is linked
+  from the documentation index and API reference.
+
+### Fixed
+
+- **Re-Discover creation and refresh now use the selected playlist length** (`backend/rediscover/builder.py`):
+  the generator now receives the playlist's saved length instead of its default, 
+  so the final playlist always matches the user's choice.
+- **Re-Discover creation updates the sidebar playlist count**
+  (`frontend/static/playlists.js`): the count now refreshes after a playlist is created.
+- **Song Radio candidate pool spacing** (`frontend/templates/pages/_song_radio.html`):
+  added spacing below the pool so it no longer crowds the controls that follow it.
+
 ## [1.3.1] - 2026-11-21
 
 ### Added

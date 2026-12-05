@@ -164,7 +164,7 @@ async def refresh_rediscover_playlist(playlist: Dict[str, Any], db: DatabaseMana
     server_id = server_client.base_url or "unknown_server"
 
     processor = ReDiscoverV2Processor(server_client, ai_client, db)
-    result = await processor.generate_playlist(user_id, server_id, library_ids if library_ids else None)
+    result = await processor.generate_playlist(user_id, server_id, original_length, library_ids if library_ids else None)
 
     tracks = result.get("tracks", [])
     if not tracks:
