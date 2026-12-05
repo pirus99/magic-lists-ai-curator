@@ -264,7 +264,7 @@ Fetch raw similar-artist recommendations from ListenBrainz Labs.
 | Param | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | `source_mbid` | string | **Yes** | — | MusicBrainz ID of the source artist. Must parse as a UUID. |
-| `algorithm` | string | **Yes** | — | ListenBrainz Labs algorithm, e.g. `5Y Balanced`, `5Y Similar`, `All Time Similar`. |
+| `algorithm` | string | **Yes** | — | Similarity preset: `5Y Balanced`, `20Y+`, `25Y Deep`, `3M Recent`, `20Y Broad`, or `5Y Light`. See the [user guide](LISTENBRAINZ.md) for what each option means. |
 | `minimum_score` | int | No | `50` | Lower bound on the ListenBrainz match score. |
 
 **Example**
@@ -373,7 +373,8 @@ the year/quality filters and diversity caps.
 
 **Algorithms** (`algorithm`): `5Y Balanced` (default), `20Y+`, `25Y Deep`, `3M Recent`, `20Y Broad`,
 `5Y Light`. These are the recording-similarity variants — the artist algorithms used by Artist Radio
-are rejected by the recordings endpoint.
+are rejected by the recordings endpoint. See the [user guide](LISTENBRAINZ.md) for a plain-language
+description of each option.
 
 **Score range:** `minimum_score` is `1`–`100` (default `20`). Recording similarity scores are much
 smaller than artist similarity scores, so the ranges differ between the two features.

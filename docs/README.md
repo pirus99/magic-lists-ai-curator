@@ -27,6 +27,14 @@ Everything you need to install, configure, and troubleshoot **MagicLists AI Cura
 
 ---
 
+## 🎧 Music discovery
+
+| I want to… | Guide |
+|---|---|
+| Understand the ListenBrainz similarity options | **[LISTENBRAINZ.md](LISTENBRAINZ.md)** |
+
+---
+
 ## 🤖 AI Configuration
 
 | I want to… | Guide |
@@ -77,6 +85,7 @@ Everything you need to install, configure, and troubleshoot **MagicLists AI Cura
 | [FEATURES.md](FEATURES.md) | All playlist types and app features, including what's new over the original version |
 | [INSTALLATION.md](INSTALLATION.md) | Entry point for installation — compares methods and links onward |
 | [JELLYFIN.md](JELLYFIN.md) | Jellyfin-specific configuration and limitations |
+| [LISTENBRAINZ.md](LISTENBRAINZ.md) | User guide to the Artist Radio and Song Radio similarity algorithms |
 | [NAVIDROME.md](NAVIDROME.md) | Navidrome-specific configuration |
 | [RUNNING_LOCALLY.md](RUNNING_LOCALLY.md) | Running from source with a virtual environment, plus running the tests |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptom-based fixes for the most common problems |
