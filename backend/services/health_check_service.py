@@ -341,7 +341,80 @@ class HealthCheckService:
                 "suggestion": "If running in Docker, try using the container name (e.g., 'navidrome:4533') instead of 'localhost'. Ensure containers are on the same network."
             }
     
+    async def _check_generic_subsonic(self, endpoint: str) -> Dict[str, str]:
+        import hashlib
+        import secrets
+
+        name = (
+            "Navidrome Authentication"
+            if endpoint == "ping"
+            else "Navidrome Artists API"
+        )
+
+        try:
+            url = os.getenv("NAVIDROME_URL", "").rstrip("/")
+            username = os.getenv("NAVIDROME_USERNAME")
+            password = os.getenv("NAVIDROME_PASSWORD")
+
+            if not all([url, username, password]):
+                raise ValueError("Missing Subsonic credentials")
+
+            salt = secrets.token_hex(8)
+            token = hashlib.md5(
+                (password + salt).encode("utf-8")
+            ).hexdigest()
+
+            params = {
+                "u": username,
+                "t": token,
+                "s": salt,
+                "v": "1.16.1",
+                "c": "MagicLists",
+                "f": "json"
+            }
+
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                response = await client.get(
+                    f"{url}/rest/{endpoint}.view",
+                    params=params
+                )
+                response.raise_for_status()
+                data = response.json().get("subsonic-response", {})
+
+            if data.get("status") != "ok":
+                raise ValueError(
+                    data.get("error", {}).get("message", "Subsonic API error")
+                )
+
+            message = "Successfully authenticated using Subsonic API"
+
+            if endpoint == "getArtists":
+                artists = data.get("artists", {})
+                count = sum(
+                    len(group.get("artist", []))
+                    for group in artists.get("index", [])
+                )
+                message = f"Successfully fetched artists data ({count} artists found)"
+
+            return {
+                "name": name,
+                "status": "success",
+                "message": message,
+                "suggestion": ""
+            }
+
+        except Exception as exc:
+            return {
+                "name": name,
+                "status": "error",
+                "message": f"Subsonic check failed ({type(exc).__name__})",
+                "suggestion": "Verify Subsonic URL, credentials and API support"
+            }
+
     async def _check_navidrome_authentication(self) -> Dict[str, str]:
+        if os.getenv("NAVIDROME_AUTH_MODE", "").lower() == "subsonic":
+            return await self._check_generic_subsonic("ping")
+
         """Check if Navidrome authentication works"""
         navidrome_url = os.getenv("NAVIDROME_URL")
         username = os.getenv("NAVIDROME_USERNAME")
@@ -403,6 +476,9 @@ class HealthCheckService:
             }
     
     async def _check_navidrome_artists_api(self) -> Dict[str, str]:
+        if os.getenv("NAVIDROME_AUTH_MODE", "").lower() == "subsonic":
+            return await self._check_generic_subsonic("getArtists")
+
         """Check if Navidrome Artists API works"""
         navidrome_url = os.getenv("NAVIDROME_URL")
         username = os.getenv("NAVIDROME_USERNAME") 

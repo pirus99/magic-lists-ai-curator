@@ -1,4 +1,6 @@
 import os
+import hashlib
+import secrets
 from typing import Dict, Any
 
 import httpx
@@ -20,6 +22,19 @@ class _NavidromeBase:
 
     async def _ensure_authenticated(self):
         """Ensure we have valid authentication credentials"""
+
+        if os.getenv("NAVIDROME_AUTH_MODE", "").lower() == "subsonic":
+            if not self.username or not self.password:
+                raise Exception("Subsonic username and password required")
+            if self.api_key:
+                raise Exception("API key authentication is not supported in this mode")
+            if not self._subsonic_token:
+                self._subsonic_salt = secrets.token_hex(8)
+                self._subsonic_token = hashlib.md5(
+                    (self.password + self._subsonic_salt).encode("utf-8")
+                ).hexdigest()
+            return
+
         if self.api_key:
             # Use provided static API key (future feature)
             self._auth_token = self.api_key
