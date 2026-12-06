@@ -403,6 +403,7 @@ async function generateRediscoverWeekly() {
         // Show success message
         const fallbackMsg = data.is_fallback ? ' (using fallback strategy)' : '';
         showToast('success', `Re-Discover playlist created! "${data.theme}" theme with ${data.track_count} tracks${fallbackMsg}`);
+        updatePlaylistCount();
 
     } catch (error) {
         showToast('error', error.message);

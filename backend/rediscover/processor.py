@@ -56,7 +56,7 @@ class ReDiscoverV2Processor:
             self._smart_playlist_api = SmartPlaylistAPI(client, base_url)
         return self._smart_playlist_api
 
-    async def generate_playlist(self, user_id: str, server_id: str, library_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+    async def generate_playlist(self, user_id: str, server_id: str, playlist_length: Optional[int] = 25, library_ids: Optional[List[str]] = None) -> Dict[str, Any]:
         """Main entry point for Re-Discover Weekly v2.0 generation.
 
         Uses Navidrome smart-playlist criteria to directly query tracks
@@ -65,6 +65,7 @@ class ReDiscoverV2Processor:
         fails or returns insufficient results.
         """
         try:
+            self.config["track_count"] = playlist_length
             logger.info(f"🎵 Re-Discover Weekly v2.0: Starting generation for user {user_id}, server {server_id}")
 
             logger.debug("📊 Phase 0: Gathering context...")
@@ -570,12 +571,12 @@ class ReDiscoverV2Processor:
             candidates.append(candidate)
 
         candidates.sort(key=lambda x: x["rediscovery_score"], reverse=True)
-        return candidates[:100]
+        return candidates
 
     async def _llm_phase2_sequencing(self, candidates: List[Dict[str, Any]], theme_strategy: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Phase 2 AI: Sequence exactly 25 tracks for optimal playlist flow."""
         ai_candidates = []
-        for track in candidates[:120]:
+        for track in candidates[:200]:
             raw_genres = track.get("genres", [])
             if isinstance(raw_genres, list):
                 normalized_genres = []
