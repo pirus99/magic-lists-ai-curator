@@ -1,6 +1,7 @@
 """Re-Discover Weekly v2.0 processor (two-phase AI curation)."""
 import json
 import logging
+import os
 import random
 import re
 from datetime import datetime, timedelta, timezone
@@ -80,8 +81,13 @@ class ReDiscoverV2Processor:
             target_tracks = []
             used_smart_playlist = False
             is_jellyfin = isinstance(self.navidrome_client, JellyfinClient)
+            use_native_smart_playlist = (
+                not is_jellyfin
+                and os.getenv("NAVIDROME_AUTH_MODE", "").lower() != "subsonic"
+                and self.config.get("use_smart_playlist_target", True)
+            )
 
-            if not is_jellyfin and self.config.get("use_smart_playlist_target", True):
+            if use_native_smart_playlist:
                 logger.debug("🔍 Using Navidrome smart-playlist for exact 30-90 day target discovery...")
                 try:
                     target_tracks = await self._get_target_tracks_smart_playlist(
@@ -98,7 +104,7 @@ class ReDiscoverV2Processor:
             # Fall back to the active media server's common track API if native
             # smart-playlist discovery failed or returned too few results.
             if not target_tracks or len(target_tracks) < self.config["min_target_period_tracks"]:
-                if not is_jellyfin and self.config.get("use_smart_playlist_target", True):
+                if use_native_smart_playlist:
                     logger.warning(f"⚠️ Smart-playlist returned {len(target_tracks)} tracks, falling back to random sampling...")
                 sample_size = self._calculate_sample_size(library_size)
                 logger.debug(f"📊 Calculated sample size: {sample_size} tracks")
